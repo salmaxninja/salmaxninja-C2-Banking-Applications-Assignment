@@ -4,7 +4,7 @@ bool accepted = false;
 while (attempts > 0 && !accepted)
 {
     Console.Write("Please enter PIN: ");
-    string enteredPin = Console.ReadLine();
+    string? enteredPin = Console.ReadLine();
     if (enteredPin == pin) accepted = true;
     else
     {
@@ -19,12 +19,14 @@ if (!accepted)
 }
 Console.WriteLine("Access granted.");
 
-decimal balance = 15000m;
+decimal basicBalance = 15000m;
+decimal balance = basicBalance;
 bool running = true;
 int notes200 = 20;
 int notes100 = 30;
 decimal dailyWithdraw = 0m;
 decimal sessionWithdraw = 0m;
+decimal sessionDeposit = 0m;
 while (running)
 {
     Console.WriteLine("ATM MENU:");
@@ -33,7 +35,7 @@ while (running)
     Console.WriteLine("3. Deposit Cash");
     Console.WriteLine("4. Exit");
     Console.Write("Enter your choice: ");
-    string input = Console.ReadLine();
+    string? input = Console.ReadLine();
     int choice;
     bool isValid = int.TryParse(input, out choice);
     if (!isValid)
@@ -44,12 +46,12 @@ while (running)
     switch (choice)
     {
         case 1:
-            Console.WriteLine("Balance: "+ balance+" EGP");
+            Console.WriteLine("Balance: " + balance.ToString("N2") + " EGP");
             break;
         case 2:
         {
             Console.Write("Enter amount to withdraw: ");
-            string amountIn = Console.ReadLine();
+            string? amountIn = Console.ReadLine();
             decimal amount;
             bool valid = decimal.TryParse(amountIn, out amount);
             if (!valid)
@@ -97,12 +99,59 @@ while (running)
             notes100 -= used100;
             Console.WriteLine("Withdrawal successful.");
             Console.WriteLine("Take: " +used200+" x 200, "+used100+" x 100");
-            Console.WriteLine("Remaining Balance: " + balance + " EGP");
+            Console.WriteLine("Remaining Balance: " + balance.ToString("N2") + " EGP");
             break;
         }
         case 3:
-            Console.WriteLine("Deposit coming soon");
+        {
+            Console.Write("How many banknotes do you want to deposit?");
+            string? countIn = Console.ReadLine();
+            int count;
+            bool validCount= int.TryParse(countIn, out count);
+            if (!validCount||count<=0)
+            {
+                Console.WriteLine("Invalid number of banknotes!");
+                break;
+            }
+            decimal total = 0m;
+            int deposit200 = 0, deposit100 = 0;
+            for (int i = 1; i <= count; i++)
+            {
+                Console.Write("Enter amount of "+i+" in banknotes: ");
+                string noteIn=Console.ReadLine();
+                decimal note;
+                bool valid = decimal.TryParse(noteIn, out note);
+                if (!valid || (note != 100 && note != 200))
+                {
+                    Console.WriteLine("Invalid banknote! Only 100 and 200 EGP are accepted.");
+                    continue;
+                }
+                if (total+note>20000)
+                {
+                    Console.WriteLine("Deposit limit of 20000 EGP exceeded! stopped,accepted notes are kept.");
+                    break;
+                }
+
+                total += note;
+                if (note == 200) deposit200++;
+                else deposit100++;
+            }
+
+            if (total == 0)
+            {
+                Console.WriteLine("No deposit was made.");
+            }
+            else
+            {
+                balance +=total;
+                notes200 += deposit200;
+                notes100 += deposit100;
+                Console.WriteLine("Deposit successful!");
+                Console.WriteLine("Deposited Amount: " +total.ToString("N2") + " EGP");
+                Console.WriteLine("New Balance: " + balance.ToString("N2") + " EGP");
+            }
             break;
+        }
         case 4:
             running = false;
             Console.WriteLine("Thank you for using our ATM.");
