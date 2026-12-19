@@ -161,3 +161,14 @@ while (running)
             break;
     }
 }
+string status;
+if (balance> basicBalance) status = "Increased";
+else if (balance <basicBalance) status = "Decreased";
+else status = "Unchanged";
+Console.WriteLine();
+Console.WriteLine("SESSION SUMMARY:");
+Console.WriteLine("Opening balance : " + basicBalance.ToString("N2") + " EGP");
+Console.WriteLine("Total withdrawn : " + sessionWithdraw.ToString("N2") + " EGP");
+Console.WriteLine("Total deposited : " + sessionDeposit.ToString("N2") + " EGP");
+Console.WriteLine("Final balance   : " + balance.ToString("N2") + " EGP");
+Console.WriteLine("Balance status  : " + status);
