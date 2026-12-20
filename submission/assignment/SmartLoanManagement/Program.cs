@@ -14,6 +14,7 @@ decimal requestedAmount;
 int durationInMonths;
 decimal annualInterestRate;
 
+// story 2.1
 applicationDate = DateTime.ParseExact(Console.ReadLine() ?? "", "dd/MM/yyyy", culture);
 fullName = Console.ReadLine() ?? "";
 nationalId = Console.ReadLine() ?? "";
@@ -148,15 +149,13 @@ string lastFour = nationalId.Substring(10);
 string maskedNationalId = "**********" + lastFour;
 string customerReference = "LN-" + applicationDate.ToString("yyyyMMdd", culture) + "-" + lastFour;
 
-
-
-
+//story 2.2
 decimal monthlyRate = annualInterestRate / (12m * 100m);
 decimal power = 1m;
 decimal reducingInstallment;
 for (int i = 1; i <= durationInMonths; i++)
 {
-    power *= (1m+monthlyRate);
+    power *= (1m + monthlyRate);
 }
 if (annualInterestRate == 0)
 {
@@ -167,8 +166,49 @@ else
     reducingInstallment = requestedAmount * monthlyRate * power / (power - 1m);
 }
 reducingInstallment = Math.Round(reducingInstallment, 2, MidpointRounding.AwayFromZero);
+
 decimal disposableIncome = monthlyNetIncome - monthlyLivingExpenses - existingMonthlyDebtPayments;
 decimal currentDti = (existingMonthlyDebtPayments / monthlyNetIncome) * 100m;
 decimal totalMonthlyDebt = existingMonthlyDebtPayments + reducingInstallment;
 decimal updatedDti = (totalMonthlyDebt / monthlyNetIncome) * 100m;
 decimal remainingIncome = monthlyNetIncome - monthlyLivingExpenses - totalMonthlyDebt;
+
+// story 2.3
+decimal flatTotalInterest = Math.Round(requestedAmount * (annualInterestRate / 100m) * durationInMonths / 12m, 2, MidpointRounding.AwayFromZero);
+decimal flatTotalRepayment = requestedAmount + flatTotalInterest;
+decimal flatInstallment = Math.Round(flatTotalRepayment / durationInMonths, 2, MidpointRounding.AwayFromZero);
+decimal remainingBalance = requestedAmount;
+decimal totalInterestReducing = 0m;
+for (int i = 1; i <= durationInMonths; i++)
+{
+    decimal monthlyInterest = Math.Round(remainingBalance * monthlyRate, 2, MidpointRounding.AwayFromZero);
+    decimal payment;
+    if (i == durationInMonths)
+    {
+        payment = remainingBalance + monthlyInterest;
+    }
+    else
+    {
+        payment = reducingInstallment;
+    }
+    totalInterestReducing += monthlyInterest;
+    remainingBalance -= payment - monthlyInterest;
+}
+decimal reducingTotalRepayment = requestedAmount + totalInterestReducing;
+
+decimal installmentDifference = Math.Abs(flatInstallment - reducingInstallment);
+decimal interestDifference = Math.Abs(flatTotalInterest - totalInterestReducing);
+decimal repaymentDifference = Math.Abs(flatTotalRepayment - reducingTotalRepayment);
+string lowerCostPlan;
+if (flatTotalRepayment < reducingTotalRepayment)
+{
+    lowerCostPlan = "Flat Interest";
+}
+else if (reducingTotalRepayment < flatTotalRepayment)
+{
+    lowerCostPlan = "Reducing Balance";
+}
+else
+{
+    lowerCostPlan = "Both plans cost the same";
+}
