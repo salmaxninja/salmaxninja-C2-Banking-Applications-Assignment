@@ -1,1 +1,149 @@
-﻿Console.WriteLine("Hello, World!");
+﻿using System.Globalization;
+CultureInfo culture = CultureInfo.InvariantCulture;
+
+DateTime applicationDate;
+string fullName;
+string nationalId;
+string email;
+DateTime dateOfBirth;
+DateTime employmentStartDate;
+decimal monthlyNetIncome;
+decimal monthlyLivingExpenses;
+decimal existingMonthlyDebtPayments;
+decimal requestedAmount;
+int durationInMonths;
+decimal annualInterestRate;
+
+applicationDate = DateTime.ParseExact(Console.ReadLine() ?? "", "dd/MM/yyyy", culture);
+fullName = Console.ReadLine() ?? "";
+nationalId = Console.ReadLine() ?? "";
+email = Console.ReadLine() ?? "";
+dateOfBirth = DateTime.ParseExact(Console.ReadLine() ?? "", "dd/MM/yyyy", culture);
+employmentStartDate = DateTime.ParseExact(Console.ReadLine() ?? "", "dd/MM/yyyy", culture);
+monthlyNetIncome = decimal.Parse(Console.ReadLine() ?? "", culture);
+monthlyLivingExpenses = decimal.Parse(Console.ReadLine() ?? "", culture);
+existingMonthlyDebtPayments = decimal.Parse(Console.ReadLine() ?? "", culture);
+requestedAmount = decimal.Parse(Console.ReadLine() ?? "", culture);
+durationInMonths = int.Parse(Console.ReadLine() ?? "", culture);
+annualInterestRate = decimal.Parse(Console.ReadLine() ?? "", culture);
+
+bool validNationalId = true;
+if (nationalId.Length != 14)
+{
+    validNationalId = false;
+}
+else
+{
+    for (int i = 0; i < nationalId.Length; i++)
+    {
+        if (nationalId[i] < '0' || nationalId[i] > '9')
+        {
+            validNationalId = false;
+            break;
+        }
+    }
+}
+if (!validNationalId)
+{
+    Console.WriteLine("Error: National identification number must contain exactly 14 digits.");
+    return;
+}
+
+if (dateOfBirth > applicationDate)
+{
+    Console.WriteLine("Error: Date of birth cannot be in the future.");
+    return;
+}
+
+if (employmentStartDate > applicationDate)
+{
+    Console.WriteLine("Error: Employment start date cannot be in the future.");
+    return;
+}
+
+if (employmentStartDate < dateOfBirth)
+{
+    Console.WriteLine("Error: Employment start date cannot be earlier than the date of birth.");
+    return;
+}
+
+if (monthlyNetIncome <= 0)
+{
+    Console.WriteLine("Error: Monthly net income must be greater than zero.");
+    return;
+}
+
+if (monthlyLivingExpenses < 0)
+{
+    Console.WriteLine("Error: Monthly living expenses cannot be negative.");
+    return;
+}
+
+if (existingMonthlyDebtPayments < 0)
+{
+    Console.WriteLine("Error: Existing monthly debt payments cannot be negative.");
+    return;
+}
+
+if (requestedAmount <= 0)
+{
+    Console.WriteLine("Error: Requested financing amount must be greater than zero.");
+    return;
+}
+
+if (durationInMonths <= 0)
+{
+    Console.WriteLine("Error: Financing duration must be greater than zero.");
+    return;
+}
+
+if (annualInterestRate < 0)
+{
+    Console.WriteLine("Error: Annual interest rate cannot be negative.");
+    return;
+}
+
+fullName = fullName.Trim().ToLower(culture);
+string normalName = "";
+bool next = true;
+for (int i = 0; i < fullName.Length; i++)
+{
+    if (fullName[i] == ' ')
+    {
+        normalName += ' ';
+        next = true;
+    }
+    else
+    {
+        if (next)
+        {
+            normalName += char.ToUpper(fullName[i], culture);
+            next = false;
+        }
+        else
+        {
+            normalName += fullName[i];
+        }
+    }
+}
+fullName = normalName;
+
+email = email.Trim().ToLower(culture);
+int index = email.IndexOf('@');
+string emailProvider = email.Substring(index + 1);
+
+int age = applicationDate.Year - dateOfBirth.Year;
+if (applicationDate.Month < dateOfBirth.Month || (applicationDate.Month == dateOfBirth.Month && applicationDate.Day < dateOfBirth.Day))
+{
+    age--;
+}
+
+int employmentMonths = (applicationDate.Year - employmentStartDate.Year) * 12 + applicationDate.Month - employmentStartDate.Month;
+if (applicationDate.Day < employmentStartDate.Day)
+{
+    employmentMonths--;
+}
+
+string lastFour = nationalId.Substring(10);
+string maskedNationalId = "**********" + lastFour;
+string customerReference = "LN-" + applicationDate.ToString("yyyyMMdd", culture) + "-" + lastFour;
