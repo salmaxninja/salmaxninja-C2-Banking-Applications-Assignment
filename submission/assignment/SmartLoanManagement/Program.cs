@@ -212,3 +212,71 @@ else
 {
     lowerCostPlan = "Both plans cost the same";
 }
+
+//story 2.4
+bool approved = true;
+string rejectionReasons = "";
+if (age < 21 || age > 60)
+{
+    approved = false;
+    rejectionReasons += "Customer age must be between 21 and 60 years.\n";
+}
+if (monthlyNetIncome < 5000m)
+{
+    approved = false;
+    rejectionReasons += "Monthly net income must be at least 5,000.00 EGP.\n";
+}
+if (employmentMonths < 6)
+{
+    approved = false;
+    rejectionReasons += "Employment duration must be at least 6 completed months.\n";
+}
+if (durationInMonths < 6 || durationInMonths > 60)
+{
+    approved = false;
+    rejectionReasons += "Financing duration must be between 6 and 60 months.\n";
+}
+if (requestedAmount > 500000m)
+{
+    approved = false;
+    rejectionReasons += "Requested financing amount must not exceed 500,000.00 EGP.\n";
+}
+if (updatedDti > 40m)
+{
+    approved = false;
+    rejectionReasons += "Updated debt-to-income ratio must not exceed 40.00%.\n";
+}
+if (remainingIncome < 2000m)
+{
+    approved = false;
+    rejectionReasons += "Remaining monthly income must be at least 2,000.00 EGP.\n";
+}
+string riskLevel;
+
+if (updatedDti <= 20m)
+{
+    riskLevel = "Low Risk";
+}
+else if (updatedDti <= 30m)
+{
+    riskLevel = "Medium Risk";
+}
+else if (updatedDti <= 40m)
+{
+    riskLevel = "High Risk";
+}
+else
+{
+    riskLevel = "Unacceptable Risk";
+}
+if (approved)
+{
+    Console.WriteLine("APPROVED");
+}
+else
+{
+    Console.WriteLine("REJECTED");
+    Console.WriteLine("Rejection Reasons: ");
+    Console.Write(rejectionReasons);
+}
+Console.WriteLine("Risk Level: " + riskLevel);
