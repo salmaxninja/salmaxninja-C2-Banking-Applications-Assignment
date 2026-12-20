@@ -147,3 +147,28 @@ if (applicationDate.Day < employmentStartDate.Day)
 string lastFour = nationalId.Substring(10);
 string maskedNationalId = "**********" + lastFour;
 string customerReference = "LN-" + applicationDate.ToString("yyyyMMdd", culture) + "-" + lastFour;
+
+
+
+
+decimal monthlyRate = annualInterestRate / (12m * 100m);
+decimal power = 1m;
+decimal reducingInstallment;
+for (int i = 1; i <= durationInMonths; i++)
+{
+    power *= (1m+monthlyRate);
+}
+if (annualInterestRate == 0)
+{
+    reducingInstallment = requestedAmount / durationInMonths;
+}
+else
+{
+    reducingInstallment = requestedAmount * monthlyRate * power / (power - 1m);
+}
+reducingInstallment = Math.Round(reducingInstallment, 2, MidpointRounding.AwayFromZero);
+decimal disposableIncome = monthlyNetIncome - monthlyLivingExpenses - existingMonthlyDebtPayments;
+decimal currentDti = (existingMonthlyDebtPayments / monthlyNetIncome) * 100m;
+decimal totalMonthlyDebt = existingMonthlyDebtPayments + reducingInstallment;
+decimal updatedDti = (totalMonthlyDebt / monthlyNetIncome) * 100m;
+decimal remainingIncome = monthlyNetIncome - monthlyLivingExpenses - totalMonthlyDebt;
