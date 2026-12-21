@@ -270,27 +270,80 @@ else
     riskLevel = "Unacceptable Risk";
 }
 
+
 //story 2.5
 DateTime firstPaymentDate = applicationDate.AddMonths(1);
 DateTime finalPaymentDate = applicationDate.AddMonths(durationInMonths);
+
+//story 2.6
+string doubleLine = new string('=', 94);
+string singleLine = new string('-', 94);
+string dateFormat = "dd/MM/yyyy";
+
+Console.WriteLine(doubleLine);
+Console.WriteLine("SMART LOAN MANAGEMENT SYSTEM - FINANCING REPORT");
+Console.WriteLine(doubleLine);
+Console.WriteLine($"{"Customer Reference",-32}: {customerReference}");
+Console.WriteLine($"{"Application Date",-32}: {applicationDate.ToString(dateFormat, culture)}");
+Console.WriteLine(singleLine);
+
+Console.WriteLine("CUSTOMER PROFILE");
+Console.WriteLine($"{"Full Name",-32}: {fullName}");
+Console.WriteLine($"{"National ID",-32}: {maskedNationalId}");
+Console.WriteLine($"{"Email",-32}: {email}");
+Console.WriteLine($"{"Email Provider",-32}: {emailProvider}");
+Console.WriteLine($"{"Date of Birth",-32}: {dateOfBirth.ToString(dateFormat, culture)}");
+Console.WriteLine($"{"Age",-32}: {age} years");
+Console.WriteLine($"{"Employment Start Date",-32}: {employmentStartDate.ToString(dateFormat, culture)}");
+Console.WriteLine($"{"Employment Duration",-32}: {employmentMonths} months");
+Console.WriteLine(singleLine);
+
+Console.WriteLine("REQUESTED FINANCING");
+Console.WriteLine($"{"Financing Amount",-32}: {requestedAmount.ToString("N2", culture)} EGP");
+Console.WriteLine($"{"Financing Duration",-32}: {durationInMonths} months");
+Console.WriteLine($"{"Annual Interest Rate",-32}: {annualInterestRate.ToString("N2", culture)}%");
+Console.WriteLine(singleLine);
+
+Console.WriteLine("FINANCIAL POSITION");
+Console.WriteLine($"{"Monthly Net Income",-32}: {monthlyNetIncome.ToString("N2", culture)} EGP");
+Console.WriteLine($"{"Monthly Living Expenses",-32}: {monthlyLivingExpenses.ToString("N2", culture)} EGP");
+Console.WriteLine($"{"Existing Monthly Debt Payments",-32}: {existingMonthlyDebtPayments.ToString("N2", culture)} EGP");
+Console.WriteLine($"{"Disposable Income Before Financing",-32}: {disposableIncome.ToString("N2", culture)} EGP");
+Console.WriteLine($"{"Current Debt-to-Income Ratio",-32}: {currentDti.ToString("N2", culture)}%");
+Console.WriteLine($"{"Total Monthly Debt After Financing",-32}: {totalMonthlyDebt.ToString("N2", culture)} EGP");
+Console.WriteLine($"{"Updated Debt-to-Income Ratio",-32}: {updatedDti.ToString("N2", culture)}%");
+Console.WriteLine($"{"Remaining Monthly Income",-32}: {remainingIncome.ToString("N2", culture)} EGP");
+Console.WriteLine(singleLine);
+
+Console.WriteLine("FINANCING PLANS COMPARISON");
+Console.WriteLine($"{"EGP",-22}{"Flat Interest",18}{"Reducing Balance",20}{"Difference",16}");
+Console.WriteLine($"{"Monthly Installment",-22}{flatInstallment.ToString("N2", culture),18}{reducingInstallment.ToString("N2", culture),20}{installmentDifference.ToString("N2", culture),16}");
+Console.WriteLine($"{"Total Interest",-22}{flatTotalInterest.ToString("N2", culture),18}{totalInterestReducing.ToString("N2", culture),20}{interestDifference.ToString("N2", culture),16}");
+Console.WriteLine($"{"Total Repayment",-22}{flatTotalRepayment.ToString("N2", culture),18}{reducingTotalRepayment.ToString("N2", culture),20}{repaymentDifference.ToString("N2", culture),16}");
+Console.WriteLine($"{"Lower Total Cost",-32}: {lowerCostPlan}");
+Console.WriteLine(singleLine);
+
+Console.WriteLine("RISK AND ELIGIBILITY");
+Console.WriteLine($"{"Risk Classification",-32}: {riskLevel}");
 if (approved)
 {
-    Console.WriteLine("APPROVED");
-    Console.WriteLine("First Payment Date : " + firstPaymentDate.ToString("dd/MM/yyyy", culture));
-    Console.WriteLine("Final Payment Date : " + finalPaymentDate.ToString("dd/MM/yyyy", culture));
+    Console.WriteLine($"{"Application Decision",-32}: APPROVED");
+    Console.WriteLine($"{"First Payment Date",-32}: {firstPaymentDate.ToString(dateFormat, culture)}");
+    Console.WriteLine($"{"Final Payment Date",-32}: {finalPaymentDate.ToString(dateFormat, culture)}");
 }
 else
 {
-    Console.WriteLine("REJECTED");
-    Console.WriteLine("Rejection Reasons: ");
+    Console.WriteLine($"{"Application Decision",-32}: REJECTED");
+    Console.WriteLine("Rejection Reasons:");
     Console.Write(rejectionReasons);
 }
-Console.WriteLine("Risk Level: " + riskLevel);
+Console.WriteLine(singleLine);
 
+//story 2.5
 if (approved)
 {
     decimal scheduleBalance = requestedAmount;
-    Console.WriteLine("Monthly Repayment Schedule (Reducing Balance, EGP)");
+    Console.WriteLine("MONTHLY REPAYMENT SCHEDULE (REDUCING BALANCE, EGP)");
     Console.WriteLine($"{"No.",5} {"Due Date",12} {"Opening Balance",16} {"Payment",12} {"Interest",12} {"Principal",12} {"Closing Balance",16}");
     for (int i = 1; i <= durationInMonths; i++)
     {
@@ -308,10 +361,15 @@ if (approved)
         decimal principal = payment - monthlyInterest;
         decimal closingBalance = scheduleBalance - principal;
         Console.WriteLine(
-            $"{i,5} {dueDate.ToString("dd/MM/yyyy", culture),12} " +
-            $"{scheduleBalance,16:N2} {payment,12:N2} " +
-            $"{monthlyInterest,12:N2} {principal,12:N2} " +
-            $"{closingBalance,16:N2}");
+            $"{i,5} {dueDate.ToString(dateFormat, culture),12} " +
+            $"{scheduleBalance.ToString("N2", culture),16} {payment.ToString("N2", culture),12} " +
+            $"{monthlyInterest.ToString("N2", culture),12} {principal.ToString("N2", culture),12} " +
+            $"{closingBalance.ToString("N2", culture),16}");
         scheduleBalance = closingBalance;
     }
+    Console.WriteLine(doubleLine);
+}
+else
+{
+    Console.WriteLine(doubleLine);
 }
