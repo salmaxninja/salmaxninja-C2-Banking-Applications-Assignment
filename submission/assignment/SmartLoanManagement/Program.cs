@@ -14,7 +14,7 @@ decimal requestedAmount;
 int durationInMonths;
 decimal annualInterestRate;
 
-// story 2.1
+//story 2.1
 applicationDate = DateTime.ParseExact(Console.ReadLine() ?? "", "dd/MM/yyyy", culture);
 fullName = Console.ReadLine() ?? "";
 nationalId = Console.ReadLine() ?? "";
@@ -173,7 +173,7 @@ decimal totalMonthlyDebt = existingMonthlyDebtPayments + reducingInstallment;
 decimal updatedDti = (totalMonthlyDebt / monthlyNetIncome) * 100m;
 decimal remainingIncome = monthlyNetIncome - monthlyLivingExpenses - totalMonthlyDebt;
 
-// story 2.3
+//story 2.3
 decimal flatTotalInterest = Math.Round(requestedAmount * (annualInterestRate / 100m) * durationInMonths / 12m, 2, MidpointRounding.AwayFromZero);
 decimal flatTotalRepayment = requestedAmount + flatTotalInterest;
 decimal flatInstallment = Math.Round(flatTotalRepayment / durationInMonths, 2, MidpointRounding.AwayFromZero);
@@ -251,8 +251,8 @@ if (remainingIncome < 2000m)
     approved = false;
     rejectionReasons += "Remaining monthly income must be at least 2,000.00 EGP.\n";
 }
-string riskLevel;
 
+string riskLevel;
 if (updatedDti <= 20m)
 {
     riskLevel = "Low Risk";
@@ -269,9 +269,15 @@ else
 {
     riskLevel = "Unacceptable Risk";
 }
+
+//story 2.5
+DateTime firstPaymentDate = applicationDate.AddMonths(1);
+DateTime finalPaymentDate = applicationDate.AddMonths(durationInMonths);
 if (approved)
 {
     Console.WriteLine("APPROVED");
+    Console.WriteLine("First Payment Date : " + firstPaymentDate.ToString("dd/MM/yyyy", culture));
+    Console.WriteLine("Final Payment Date : " + finalPaymentDate.ToString("dd/MM/yyyy", culture));
 }
 else
 {
@@ -280,3 +286,32 @@ else
     Console.Write(rejectionReasons);
 }
 Console.WriteLine("Risk Level: " + riskLevel);
+
+if (approved)
+{
+    decimal scheduleBalance = requestedAmount;
+    Console.WriteLine("Monthly Repayment Schedule (Reducing Balance, EGP)");
+    Console.WriteLine($"{"No.",5} {"Due Date",12} {"Opening Balance",16} {"Payment",12} {"Interest",12} {"Principal",12} {"Closing Balance",16}");
+    for (int i = 1; i <= durationInMonths; i++)
+    {
+        DateTime dueDate = applicationDate.AddMonths(i);
+        decimal monthlyInterest = Math.Round(scheduleBalance * monthlyRate, 2, MidpointRounding.AwayFromZero);
+        decimal payment;
+        if (i == durationInMonths)
+        {
+            payment = scheduleBalance + monthlyInterest;
+        }
+        else
+        {
+            payment = reducingInstallment;
+        }
+        decimal principal = payment - monthlyInterest;
+        decimal closingBalance = scheduleBalance - principal;
+        Console.WriteLine(
+            $"{i,5} {dueDate.ToString("dd/MM/yyyy", culture),12} " +
+            $"{scheduleBalance,16:N2} {payment,12:N2} " +
+            $"{monthlyInterest,12:N2} {principal,12:N2} " +
+            $"{closingBalance,16:N2}");
+        scheduleBalance = closingBalance;
+    }
+}
